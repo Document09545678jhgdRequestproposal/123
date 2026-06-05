@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Nexus Mobile - Billing Statement</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            padding: 2rem 1rem;
+        }
+
+        /* Bill container – looks like a letter size sheet */
+        .bill-container {
+            max-width: 880px;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* Watermark / subtle note for prop use */
+        .prop-note {
+            background: #f1f5f9;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #334155;
+            padding: 0.5rem;
+            border-bottom: 1px solid #cbd5e1;
+            font-family: monospace;
+            letter-spacing: 0.3px;
+        }
+
+        /* main content */
+        .bill-inner {
+            padding: 2rem 2rem 2rem 2rem;
+        }
+
+        /* header area with logo and statement title */
+        .bill-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #1e3a8a;
+            padding-bottom: 1.2rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .logo-area h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #0f172a;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-area .tag {
+            font-size: 0.7rem;
+            color: #334155;
+            font-weight: 400;
+            margin-top: 4px;
+        }
+
+        .statement-badge {
+            text-align: right;
+        }
+
+        .statement-badge h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #1e3a8a;
+            border-bottom: 2px dotted #cbd5e1;
+            display: inline-block;
+            padding-bottom: 4px;
+        }
+
+        .statement-date {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: #475569;
+        }
+
+        /* billing and account summary */
+        .info-grid {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            background: #f8fafc;
+            padding: 1rem 1.2rem;
+            border-radius: 14px;
+            margin-bottom: 1.8rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .info-block p {
+            margin: 0.25rem 0;
+            font-size: 0.85rem;
+        }
+
+        .info-block .label {
+            font-weight: 600;
+            color: #1e293b;
+            width: 90px;
+            display: inline-block;
+        }
+
+        .info-block .value {
+            color: #0f172a;
+        }
+
+        .highlight-number {
+            font-family: 'Courier New', monospace;
+            font-weight: 700;
+            font-size: 1rem;
+            background: #e6f0ff;
+            padding: 0.1rem 0.3rem;
+            border-radius: 6px;
+        }
+
+        /* charges table */
+        .charges-section {
+            margin-bottom: 1.8rem;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.8rem;
+            border-left: 4px solid #2563eb;
+            padding-left: 12px;
+        }
+
+        .charges-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .charges-table th,
+        .charges-table td {
+            text-align: left;
+            padding: 12px 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .charges-table th {
+            background-color: #f1f5f9;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .charges-table td:last-child,
+        .charges-table th:last-child {
+            text-align: right;
+        }
+
+        .charges-table .total-row {
+            font-weight: 700;
+            background-color: #fef9e3;
+            border-top: 1px solid #facc15;
+        }
+
+        .charges-table .total-row td {
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        /* usage summary / details */
+        .usage-summary {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .usage-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 0.6rem;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .call-detail {
+            font-family: 'Courier New', monospace;
+            background: #f9f9ff;
+            padding: 0.5rem;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            margin-top: 8px;
+        }
+
+        .inline-code {
+            font-family: monospace;
+            font-weight: bold;
+        }
+
+        /* totals & due */
+        .payment-due {
+            background: #fef2e0;
+            border-left: 4px solid #e67e22;
+            padding: 1rem 1.2rem;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .due-amount {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #c2410c;
+        }
+
+        .due-date {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .footer-note {
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #64748b;
+            text-align: center;
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 1rem;
+        }
+
+        hr {
+            margin: 1rem 0;
+            border: 0;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        @media (max-width: 640px) {
+            .bill-inner {
+                padding: 1.2rem;
+            }
+            .due-amount {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="bill-container">
+    <div class="prop-note">
+        📄 SAMPLE BILL — FOR DEMONSTRATION / PROP USE ONLY — NOT A REAL INVOICE
+    </div>
+    <div class="bill-inner">
+        <!-- header with company branding -->
+        <div class="bill-header">
+            <div class="logo-area">
+                <h1>Nexus Mobile</h1>
+                <div class="tag">Next‑gen wireless | Reliable nationwide</div>
+                <div style="font-size: 0.7rem; margin-top: 6px;">PO Box 77041, Atlanta, GA 30303</div>
+            </div>
+            <div class="statement-badge">
+                <h2>Monthly Statement</h2>
+                <div class="statement-date">Statement Date: May 28, 2026</div>
+                <div class="statement-date">Billing Cycle: 04/20/2026 – 05/19/2026</div>
+            </div>
+        </div>
+
+        <!-- account & customer details -->
+        <div class="info-grid">
+            <div class="info-block">
+                <p><span class="label">Account #:</span><span class="value"> 7842‑NXM‑9912</span></p>
+                <p><span class="label">Customer Since:</span><span class="value"> March 2022</span></p>
+                <p><span class="label">Billing Name:</span><span class="value"> Stephanie Herbert</span></p>
+            </div>
+            <div class="info-block">
+                <p><span class="label">Service Address:</span><span class="value"> 4812 Harbor Lane, Suite 2B, Lynbrook, NY 11563</span></p>
+                <p><span class="label">Primary Line:</span><span class="value highlight-number">(516) 304-4841</span></p>
+                <p><span class="label">Plan:</span><span class="value"> Nexus Unlimited Premium + 5G Ultra</span></p>
+            </div>
+        </div>
+
+        <!-- charges summary table -->
+        <div class="charges-section">
+            <div class="section-title">Summary of charges</div>
+            <table class="charges-table">
+                <thead>
+                <tr><th>Description</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr>
+                </thead>
+                <tbody>
+                <tr><td>Unlimited Premium Plan (Talk, Text, 5G UW Data)</td><td>1 line</td><td>$65.00</td><td>$65.00</td></tr>
+                <tr><td>Device Protection Plan (Nexus Shield+)</td><td>1 device</td><td>$12.99</td><td>$12.99</td></tr>
+                <tr><td>International Calling Add‑on (Canada & Mexico)</td><td>1 line</td><td>$5.00</td><td>$5.00</td></tr>
+                <tr><td>Next‑Gen Wi-Fi Calling Feature</td><td>included</td><td>$0.00</td><td>$0.00</td></tr>
+                <tr><td>Data Overage (none – unlimited plan)</td><td>0 GB</td><td>$0.00</td><td>$0.00</td></tr>
+                <tr><td>Government & Regulatory Fees (E911, USF)</td><td>—</td><td>$4.18</td><td>$4.18</td></tr>
+                <tr><td>State & Local Taxes (NY sales tax, MCTD)</td><td>—</td><td>$6.43</td><td>$6.43</td></tr>
+                <tr class="total-row"><td colspan="3" style="font-weight:800;">Total current charges</td><td style="font-weight:800;">$93.60</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- detailed usage block to make it look legit -->
+        <div class="usage-summary">
+            <div class="usage-title">📞 Voice & data usage – primary line (516) 304-4841</div>
+            <div>✅ Anytime minutes used: 647 min  (included: unlimited)</div>
+            <div>📱 Mobile data used: 22.8 GB  (premium high-speed included)</div>
+            <div>📨 SMS/MMS messages: 1,203  (unlimited)</div>
+            <div class="call-detail">
+                <span>🔹 Recent call activity sample: </span>
+                May 15, 2026 — (516) 304-4841 → (917) 555-8923  (14 min)<br>
+                May 14, 2026 — (516) 304-4841 ← (631) 220-7645  (32 min)<br>
+                May 12, 2026 — (516) 304-4841 → (212) 555-0147  (8 min)<br>
+                * Full call detail log available upon request
+            </div>
+        </div>
+
+        <!-- previous balance & payment due -->
+        <div class="payment-due">
+            <div>
+                <strong>Previous balance</strong><br>
+                <span style="font-size:0.9rem;">$0.00 (paid Apr 18, 2026)</span>
+                <div style="margin-top: 6px;"><strong>Current charges</strong><br> $93.60</div>
+                <div style="margin-top: 4px;"><span style="font-size:0.75rem;">AutoPay discount applied: -$5.00</span><br>
+                <strong>Total amount due:</strong>
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <div class="due-amount">$88.60</div>
+                <div class="due-date">Due by: June 12, 2026</div>
+                <div style="font-size:0.7rem; margin-top:6px;">⚠️ Late payment fee may apply after due date</div>
+            </div>
+        </div>
+
+        <!-- additional account details and paperless info -->
+        <hr>
+        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin: 0.5rem 0 0.8rem 0;">
+            <div style="font-size:0.7rem; color:#334155;">
+                <span>📧 Paperless billing activated: stephanie.herbert@nexusmail.com</span><br>
+                <span>💳 AutoPay: ending in  ••8874 (Visa)</span>
+            </div>
+            <div style="font-size:0.7rem; color:#334155;">
+                <span>📞 Customer support: 1-800-555-0199</span><br>
+                <span>🌐 nexusmobile.com/account</span>
+            </div>
+        </div>
+
+        <!-- detailed breakdown for extra legitimacy -->
+        <div style="background-color:#fafcff; border-radius: 12px; padding: 0.8rem; margin-top: 0.8rem; border: 1px solid #eef2ff;">
+            <div style="font-size:0.75rem; font-weight:600; margin-bottom:6px;">📋 Other plan details & credits</div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.6rem; justify-content:space-between; font-size:0.7rem;">
+                <span>• Roaming charges: $0.00</span>
+                <span>• Loyalty credit (May 2026): -$5.00 (applied)</span>
+                <span>• Taxes breakdown: NY Sales tax 4% + MCTD 0.375%</span>
+                <span>• Regulatory Cost Recovery Fee: $1.25</span>
+            </div>
+        </div>
+
+        <!-- fine print disclaimer (realistic style) -->
+        <div class="footer-note">
+            <span>Nexus Mobile — This is an electronic statement. If you have questions regarding your bill, please visit nexusmobile.com/help or call 1-800-555-0199. </span><br>
+            <span>Billing inquiries must be received within 60 days of the statement date. For payment arrangements, refer to My Account.</span>
+            <div style="margin-top: 8px;"><strong>Account holder: Stephanie Herbert  |  Tax ID / SSN:  ****-***-2749  (for verification purposes)</strong></div>
+            <div style="margin-top: 6px;">✨ This is a digitally generated sample document — not an invoice for actual services. Created for prop and demonstration use only.</div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
